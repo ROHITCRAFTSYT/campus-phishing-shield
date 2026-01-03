@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Phishing Shield</title>
+  <style>
+    body { font-family: system-ui, sans-serif; width: 280px; padding: 10px; background: #020617; color: #e5e7eb; }
+    .label { font-weight: 600; margin-top: 8px; margin-bottom: 4px; }
+    .safe { color: #22c55e; }
+    .suspicious { color: #facc15; }
+    .dangerous { color: #f97316; }
+    ul { padding-left: 18px; margin-top: 4px; }
+    .title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+    .subtitle { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+    #url { font-size: 11px; word-break: break-all; color: #9ca3af; margin-top: 2px; }
+    #status { font-size: 12px; color: #9ca3af; }
+    #tip { margin-top: 8px; padding: 6px; background: #111827; border-radius: 4px; font-size: 11px; }
+    a { color: #60a5fa; text-decoration: none; font-size: 11px; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="title">Campus Phishing Shield</div>
+  <div class="subtitle">Real-time protection for students.</div>
+  <div id="status">Checking current tab...</div>
+
+  <div id="details" style="display:none;">
+    <div class="label">URL</div>
+    <div id="url"></div>
+
+    <div class="label">Risk</div>
+    <div id="risk"></div>
+
+    <div class="label">Why?</div>
+    <ul id="reasons"></ul>
+
+    <div class="label">Tip</div>
+    <div id="tip" style="font-size: 12px;"></div>
+
+    <div style="margin-top:8px;">
+      <a href="http://localhost:4000/" target="_blank">Open admin dashboard</a>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

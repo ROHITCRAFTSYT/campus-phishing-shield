@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Campus Phishing Shield Dashboard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 20px; background: #0b1020; color: #f5f5f5; }
+    h1 { margin-bottom: 5px; }
+    .subtitle { color: #9ca3af; margin-bottom: 20px; }
+    button { background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    table { border-collapse: collapse; width: 100%; margin-top: 20px; font-size: 13px; }
+    th, td { border: 1px solid #374151; padding: 4px 8px; }
+    th { background: #111827; }
+    tr:nth-child(even) { background: #020617; }
+    .Safe { color: #22c55e; font-weight: 600; }
+    .Suspicious { color: #facc15; font-weight: 600; }
+    .Dangerous { color: #f97316; font-weight: 600; }
+    #summary { margin-top: 20px; display: flex; gap: 12px; }
+    .card { background: #111827; padding: 10px 14px; border-radius: 8px; }
+    .card-title { font-size: 11px; text-transform: uppercase; color: #9ca3af; }
+    .card-value { font-size: 18px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Campus Phishing Shield</h1>
+  <div class="subtitle">Real-time view of suspicious and dangerous URLs visited by students.</div>
+  <button id="refresh">Refresh</button>
+
+  <div id="summary">
+    <div class="card">
+      <div class="card-title">Total Events</div>
+      <div class="card-value" id="totalCount">0</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Safe</div>
+      <div class="card-value" id="safeCount">0</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Suspicious</div>
+      <div class="card-value" id="suspiciousCount">0</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dangerous</div>
+      <div class="card-value" id="dangerousCount">0</div>
+    </div>
+  </div>
+
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>Time</th>
+        <th>User</th>
+        <th>URL</th>
+        <th>Label</th>
+        <th>Hybrid Score</th>
+        <th>Rule/ML</th>
+        <th>Reasons</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function load() {
+      const res = await fetch('/events');
+      const data = await res.json();
+      const tbody = document.querySelector('#tbl tbody');
+      tbody.innerHTML = '';
+
+      let safe = 0, suspicious = 0, dangerous = 0;
+
+      data.forEach(ev => {
+        if (ev.label === 'Safe') safe++;
+        else if (ev.label === 'Suspicious') suspicious++;
+        else if (ev.label === 'Dangerous') dangerous++;
+
+        const tr = document.createElement('tr');
+        const ruleScore = ev.details ? ev.details.ruleScore : 'N/A';
+        const mlScore = ev.details ? ev.details.mlScore : 'N/A';
+        
+        tr.innerHTML = `
+          <td>${new Date(ev.timestamp).toLocaleTimeString()}</td>
+          <td>${ev.userId}</td>
+          <td>${ev.url}</td>
+          <td class="${ev.label}">${ev.label}</td>
+          <td><strong>${ev.score}</strong></td>
+          <td>R:${ruleScore} | M:${mlScore}</td>
+          <td>${(ev.reasons || []).join('; ')}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('totalCount').textContent = data.length;
+      document.getElementById('safeCount').textContent = safe;
+      document.getElementById('suspiciousCount').textContent = suspicious;
+      document.getElementById('dangerousCount').textContent = dangerous;
+    }
+
+    document.getElementById('refresh').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>
