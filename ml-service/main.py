@@ -1,3 +1,4 @@
+import os
 import uvicorn
 from fastapi import FastAPI
 from pydantic import BaseModel
@@ -75,4 +76,9 @@ async def predict(request: UrlRequest):
     return result
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=5000)
+    # Bind to localhost by default so the ML service is not unintentionally
+    # exposed on all network interfaces. Override with HOST/PORT (e.g. HOST=0.0.0.0
+    # when running inside a container that needs external access).
+    host = os.environ.get("HOST", "127.0.0.1")
+    port = int(os.environ.get("PORT", "5000"))
+    uvicorn.run(app, host=host, port=port)
